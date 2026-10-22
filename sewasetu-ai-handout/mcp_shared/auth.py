@@ -1,18 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Shared OAuth 2.1 token verification for Sewa Setu MCP servers.
-
-Both the Citizen MCP and Officer MCP use this module to verify Bearer tokens
-issued by the portal's OAuth server. Tokens are RS256 JWTs; public keys are
-fetched from the portal's JWKS endpoint and cached.
-
-Usage:
-    from mcp_shared.auth import require_citizen_token, require_officer_token
-
-    claims = require_citizen_token(request_headers)
-    mobile = claims["mobile"]   # extracted from sub claim "citizen:<mobile>"
-"""
-
 import os
 import time
 import threading
@@ -24,20 +9,15 @@ from jwt.algorithms import RSAAlgorithm
 
 logger = logging.getLogger(__name__)
 
-# -----------------------------------------------------------------------
-# JWKS cache — fetched once, refreshed every 10 minutes
-# -----------------------------------------------------------------------
-
 _JWKS_LOCK = threading.Lock()
-_JWKS_CACHE: dict = {}          # kid -> public key object
-_JWKS_FETCHED_AT: float = 0.0
-_JWKS_TTL = 600                 # seconds
+_JWKS_CACHE = {}
+_JWKS_FETCHED_AT = 0.0
+_JWKS_TTL = 600
 
 ISSUER = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 
 def _fetch_jwks() -> None:
-    """Fetch JWKS from the portal and repopulate _JWKS_CACHE."""
     global _JWKS_FETCHED_AT
     url = ISSUER + "/.well-known/jwks.json"
     try:
@@ -59,7 +39,6 @@ def _fetch_jwks() -> None:
 
 
 def _get_public_key(kid: str):
-    """Return the RSA public key for `kid`, refreshing JWKS if needed."""
     now = time.time()
     if now - _JWKS_FETCHED_AT > _JWKS_TTL or kid not in _JWKS_CACHE:
         _fetch_jwks()
@@ -67,12 +46,7 @@ def _get_public_key(kid: str):
         return _JWKS_CACHE.get(kid)
 
 
-# -----------------------------------------------------------------------
-# Token verification
-# -----------------------------------------------------------------------
-
 class AuthError(Exception):
-    """Raised when a token is missing, expired, or has wrong scope/role."""
     def __init__(self, message: str, status_code: int = 401):
         super().__init__(message)
         self.status_code = status_code
@@ -80,13 +54,6 @@ class AuthError(Exception):
 
 
 def _decode_token(token: str, audience: str) -> dict:
-    """
-    Decode and verify an RS256 JWT from the portal.
-
-    Raises AuthError on any problem.
-    Returns the full claims dict on success.
-    """
-    # Peek at the header to find kid without full verification
     try:
         header = jwt.get_unverified_header(token)
     except jwt.DecodeError as exc:
@@ -122,12 +89,6 @@ def _decode_token(token: str, audience: str) -> dict:
 
 
 def verify_citizen_token(token: str, mcp_url: str) -> dict:
-    """
-    Verify a citizen Bearer token.
-
-    Returns extended claims dict with convenience key `mobile`.
-    Raises AuthError if invalid or wrong scope.
-    """
     claims = _decode_token(token, audience=mcp_url)
     scope = claims.get("scope", "")
     if "citizen" not in scope.split():
@@ -135,7 +96,6 @@ def verify_citizen_token(token: str, mcp_url: str) -> dict:
     if claims.get("role") != "citizen":
         raise AuthError("Token role is not 'citizen'", 403)
 
-    # sub is "citizen:<mobile>"
     sub = claims.get("sub", "")
     if not sub.startswith("citizen:"):
         raise AuthError("Unexpected subject format: %s" % sub, 403)
@@ -144,12 +104,6 @@ def verify_citizen_token(token: str, mcp_url: str) -> dict:
 
 
 def verify_officer_token(token: str, mcp_url: str) -> dict:
-    """
-    Verify an officer Bearer token (OAuth session or program token).
-
-    Returns extended claims dict with convenience key `username`.
-    Raises AuthError if invalid or wrong scope/role.
-    """
     claims = _decode_token(token, audience=mcp_url)
     scope = claims.get("scope", "")
     role = claims.get("role", "")
@@ -159,7 +113,6 @@ def verify_officer_token(token: str, mcp_url: str) -> dict:
     if "officer" not in scope.split():
         raise AuthError("Token scope '%s' does not include 'officer'" % scope, 403)
 
-    # sub is "officer:<username>" for session tokens, or username for program tokens
     sub = claims.get("sub", "")
     if sub.startswith("officer:"):
         claims["username"] = sub.split(":", 1)[1]
@@ -169,10 +122,6 @@ def verify_officer_token(token: str, mcp_url: str) -> dict:
 
 
 def extract_bearer_token(authorization_header: str | None) -> str:
-    """
-    Extract Bearer token string from 'Authorization: Bearer <token>' header.
-    Raises AuthError if missing or malformed.
-    """
     if not authorization_header:
         raise AuthError("Missing Authorization header")
     parts = authorization_header.split()

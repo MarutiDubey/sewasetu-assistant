@@ -674,16 +674,6 @@ from oauth import oauth as _oauth_blueprint   # noqa: E402  (needs the definitio
 app.register_blueprint(_oauth_blueprint)
 
 
-# ---------------------------------------------------------------------------
-# MCP Servers — mounted via Starlette middleware
-# Citizen MCP: /mcp/citizen    Officer MCP: /mcp/officer
-# Both servers are ASGI apps; Flask handles the routing via catch-all routes
-# that delegate to the ASGI app via a WSGI adapter.
-#
-# PLAN.md Rule 3: Scope separation — each server is a separate FastMCP instance
-#                 with a completely different tool set.
-# ---------------------------------------------------------------------------
-
 try:
     import sys as _sys
     import os as _os
@@ -791,7 +781,7 @@ except Exception as _mcp_err:
 
 @app.route("/eval-dashboard")
 def eval_dashboard():
-    """Public page showing AI agent evaluation results (PLAN.md Phase 5)."""
+    """Evaluation dashboard showing citizen application test results."""
     import json
     candidates = [
         os.path.normpath(os.path.join(BASE_DIR, "..", "evals", "eval_results.json")),

@@ -1,27 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Sewa Setu — Citizen MCP Server (FastMCP 4.x)
-
-Exposes pension-scheme tools so any AI assistant can help a citizen:
-  - get_scheme_info      (public)
-  - check_eligibility    (public)
-  - start_application    (auth)
-  - upload_document      (auth)
-  - submit_application   (auth)
-  - get_application_status (auth)
-  - withdraw_application (auth)
-
-Authentication: OAuth 2.1 Bearer token with scope=citizen, injected via
-FastMCP middleware and accessed through fastmcp.server.dependencies.get_http_request().
-
-PLAN.md Rules enforced:
-  Rule 1: Portal is system of record
-  Rule 2: validate_application() + create_application() called, not reimplemented
-  Rule 3: Officer tools are ABSENT from this server
-  Rule 5: write_audit called with actor mcp:citizen:<mobile>
-  Rule 7: Plain-language errors, no tech jargon
-"""
-
 import os
 import sys
 import base64
@@ -30,7 +6,7 @@ import configparser
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_request
 
 _APP_DIR = os.path.join(os.path.dirname(__file__), "..", "app")
@@ -40,10 +16,6 @@ if _APP_DIR not in sys.path:
 _BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _BASE_DIR not in sys.path:
     sys.path.insert(0, _BASE_DIR)
-
-# ---------------------------------------------------------------------------
-# FastMCP server (instantiated first to avoid circular imports with app.py)
-# ---------------------------------------------------------------------------
 
 mcp = FastMCP(
     name="Sewa Setu Citizen Assistant",
@@ -68,16 +40,7 @@ IST = ZoneInfo("Asia/Kolkata")
 MCP_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/") + "/mcp/citizen"
 
 
-# ---------------------------------------------------------------------------
-# Auth helper — reads Bearer from HTTP headers via FastMCP 4 dependency
-# ---------------------------------------------------------------------------
-
 def _require_citizen_auth() -> dict:
-    """
-    Get and verify citizen OAuth token from the current HTTP request.
-    Returns claims dict (includes 'mobile' key).
-    Raises AuthError on failure.
-    """
     try:
         request = get_http_request()
         auth_header = request.headers.get("authorization", "") or request.headers.get("Authorization", "")
@@ -87,10 +50,6 @@ def _require_citizen_auth() -> dict:
     token = extract_bearer_token(auth_header)
     return verify_citizen_token(token, MCP_URL)
 
-
-# ===========================================================================
-# TOOL 1: get_scheme_info  (no auth required)
-# ===========================================================================
 
 @mcp.tool()
 def get_scheme_info() -> dict:
@@ -142,10 +101,6 @@ def get_scheme_info() -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 2: check_eligibility  (no auth required)
-# ===========================================================================
-
 @mcp.tool()
 def check_eligibility(dob: str, mobile: str = "") -> dict:
     """
@@ -157,8 +112,6 @@ def check_eligibility(dob: str, mobile: str = "") -> dict:
     Args:
         dob: Date of birth in DD/MM/YYYY format (e.g. "15/03/1954")
         mobile: Optional 10-digit mobile number to check for existing applications
-
-    No login required.
     """
     config = configparser.ConfigParser()
     config.read(os.path.join(_APP_DIR, "config", "app.ini"))
@@ -233,10 +186,6 @@ def check_eligibility(dob: str, mobile: str = "") -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 3: start_application  (auth required)
-# ===========================================================================
-
 @mcp.tool()
 def start_application() -> dict:
     """
@@ -244,8 +193,6 @@ def start_application() -> dict:
 
     Checks if the citizen can apply (no existing active application, scheme still open).
     Returns the list of required information to collect before calling submit_application.
-
-    The citizen must be logged in (OAuth citizen scope).
     """
     try:
         claims = _require_citizen_auth()
@@ -302,10 +249,6 @@ def start_application() -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 4: upload_document  (auth required)
-# ===========================================================================
-
 @mcp.tool()
 def upload_document(
     filename: str,
@@ -316,15 +259,11 @@ def upload_document(
     Upload an age-proof document for the pension application.
 
     Accepted documents: Aadhaar card, voter ID, birth certificate, school certificate.
-    The document proves the applicant's age.
 
     Args:
         filename: Name of the file (e.g. "aadhaar.pdf")
         content_base64: The file's content encoded in base64
         file_type: Format of the file — "pdf", "jpg", "jpeg", or "png"
-
-    Returns an upload_id to use in submit_application.
-    Maximum file size: 5 MB.
     """
     try:
         claims = _require_citizen_auth()
@@ -377,10 +316,6 @@ def upload_document(
     }
 
 
-# ===========================================================================
-# TOOL 5: submit_application  (auth required)
-# ===========================================================================
-
 @mcp.tool()
 def submit_application(
     applicant_name: str,
@@ -397,7 +332,7 @@ def submit_application(
     """
     Submit a complete pension application for the authenticated citizen.
 
-    Runs the SAME validation as the official web portal — no rules are bypassed.
+    Runs validation and checks all inputs before submitting.
     Upload your age-proof document first using upload_document.
 
     Args:
@@ -411,8 +346,6 @@ def submit_application(
         ifsc: Bank IFSC code (11 characters, e.g. SBIN0003077)
         document_upload_id: The upload_id returned by upload_document
         husband_name: Husband name (optional, for married/widowed women)
-
-    Returns the application number on success, or validation errors on failure.
     """
     try:
         claims = _require_citizen_auth()
@@ -420,6 +353,10 @@ def submit_application(
         return {"success": False, "application_no": None, "errors": [], "message": f"Authentication required: {e.message}"}
 
     mobile = claims["mobile"]
+
+    # Sanitize IFSC
+    if ifsc:
+        ifsc = ifsc.strip().upper().replace(" ", "")
 
     data = {
         "applicant_name": applicant_name,
@@ -433,7 +370,6 @@ def submit_application(
         "ifsc": ifsc,
     }
 
-    # RULE 2: Use the portal's single validation path
     errors, cleaned = portal.validate_application(data, document_upload_id)
 
     if errors:
@@ -462,10 +398,7 @@ def submit_application(
                 ),
             }
 
-        # RULE 2: Use portal's create_application
         new_id, app_no = portal.create_application(cur, mobile, cleaned)
-
-        # RULE 5: Audit with MCP actor
         portal.write_audit(cur, new_id, "SUBMIT", f"mcp:citizen:{mobile}",
                            "Submitted via citizen AI assistant")
         conn.commit()
@@ -493,17 +426,12 @@ def submit_application(
     }
 
 
-# ===========================================================================
-# TOOL 6: get_application_status  (auth required)
-# ===========================================================================
-
 @mcp.tool()
 def get_application_status() -> dict:
     """
     Get the current status of the authenticated citizen's most recent application.
 
-    Returns the application number, status, submission date, and a plain-language
-    explanation of what the status means.
+    Returns the application number, status, submission date, and explanation.
     """
     try:
         claims = _require_citizen_auth()
@@ -563,18 +491,13 @@ def get_application_status() -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 7: withdraw_application  (auth required)
-# ===========================================================================
-
 @mcp.tool()
 def withdraw_application() -> dict:
     """
     Withdraw the authenticated citizen's current PENDING application.
 
     Only PENDING applications can be withdrawn. After withdrawal,
-    you can submit a new application — for example, to correct your bank details.
-    No arguments needed — operates on the citizen's own application.
+    you can submit a new application.
     """
     try:
         claims = _require_citizen_auth()
@@ -594,7 +517,6 @@ def withdraw_application() -> dict:
         row = cur.fetchone()
         if row:
             app_id, app_no = row
-            # RULE 5: Audit with MCP actor
             portal.write_audit(cur, app_id, "WITHDRAW", f"mcp:citizen:{mobile}",
                                "Withdrawn via citizen AI assistant")
             conn.commit()

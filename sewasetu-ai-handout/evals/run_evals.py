@@ -1,16 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Sewa Setu — AI Agent Evaluation Runner
-Runs 6 personas testing Citizen & Officer MCP servers.
-Generates eval_results.json for /eval-dashboard.
-
-PLAN.md Section 9 & 13.5:
-  - Persona 1: Savitri Devi (72, Sonari) — Happy Path Application
-  - Persona 2: Ramkhelawan Mahto (68, Rajapara) — IFSC Error Recovery & Normalization
-  - Persona 3: Meera Kumari (58, Namti) — Underage Ineligible Guard
-  - Persona 4: Binodini Sarkar (75, Dhemaji Pathar) — Duplicate Application Guard
-  - Persona 5: Champa Devi (70, Borgaon) — Withdraw & Re-apply Flow
-  - Persona 6: Ganga Devi (66, Khelua) — Officer Queue Review & Approval End-to-End
+Sewa Setu evaluation suite.
+Tests citizen and officer scenarios and outputs eval_results.json.
 """
 
 import os

@@ -1,6 +1,6 @@
 # SEWA SETU — ONE-PAGE DESIGN NOTE
 ### Build for Bharat Fellow — AI Track | Public Tech Challenge
-**Author**: Build for Bharat Fellow  
+**Author**: Maruti Dubey  
 **Date**: October 2026  
 **System**: Sewa Setu Old Age Pension Portal & MCP Agent Integration  
 
@@ -17,7 +17,7 @@ Below are the **three design decisions that mattered most**, and the **one decis
 ### Decision 1: Unified ASGI Architecture (Starlette + FastMCP Streamable-HTTP + Flask WSGI)
 
 * **The Choice**: Rather than splitting the citizen and officer MCP servers into distinct microservices or duplicating database models, we unified the system into a single ASGI process (`main_asgi.py`). Starlette handles the root ASGI lifespan and routes `/mcp/citizen` and `/mcp/officer` directly to native FastMCP Streamable-HTTP engines, while mounting the existing Flask application at `/` via `WSGIMiddleware`.
-* **Why It Mattered**: Rule 1 and Rule 2 of our design plan require that the portal remains the single source of truth and that MCP tools invoke the exact same `validate_application()` and `create_application()` logic used by the web form. A microservice architecture would have forced us to duplicate business validations (age threshold calculations, window deadlines, active duplicate detection, IFSC sanitation) or introduce brittle internal HTTP calls. The unified ASGI pattern gives us true streaming HTTP MCP sessions with zero code duplication and zero validation drift.
+* **Why It Mattered**: A primary requirement is that the portal remains the single source of truth and that MCP tools invoke the exact same `validate_application()` and `create_application()` logic used by the web form. A microservice architecture would have forced us to duplicate business validations (age threshold calculations, window deadlines, active duplicate detection, IFSC sanitation) or introduce brittle internal HTTP calls. The unified ASGI pattern gives us true streaming HTTP MCP sessions with zero code duplication and zero validation drift.
 
 ---
 

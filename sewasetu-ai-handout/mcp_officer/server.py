@@ -1,26 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Sewa Setu — Officer MCP Server (FastMCP 4.x)
-
-Exposes pension queue management tools for block officer AI assistants:
-  - get_dashboard          (auth)
-  - list_applications      (auth)
-  - get_application        (auth)
-  - approve_application    (auth)
-  - reject_application     (auth)
-  - search_applications    (auth)
-
-Authentication: OAuth 2.1 Bearer token with scope=officer AND role=officer,
-or a long-lived program token from /admin/tokens.
-
-PLAN.md Rules enforced:
-  Rule 1: Portal is system of record (all reads/writes from portal DB)
-  Rule 3: Citizen tools are ABSENT from this server
-  Rule 4: Program tokens also accepted
-  Rule 5: write_audit with actor mcp:officer:<username>
-  Rule 6: Structured errors, mandatory reason on rejection
-"""
-
 import os
 import sys
 import logging
@@ -37,10 +14,6 @@ if _APP_DIR not in sys.path:
 _BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _BASE_DIR not in sys.path:
     sys.path.insert(0, _BASE_DIR)
-
-# ---------------------------------------------------------------------------
-# FastMCP server (instantiated first to avoid circular imports with app.py)
-# ---------------------------------------------------------------------------
 
 mcp = FastMCP(
     name="Sewa Setu Officer Assistant",
@@ -65,12 +38,7 @@ IST = ZoneInfo("Asia/Kolkata")
 MCP_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/") + "/mcp/officer"
 
 
-# ---------------------------------------------------------------------------
-# Auth helper
-# ---------------------------------------------------------------------------
-
 def _require_officer_auth() -> dict:
-    """Get and verify officer OAuth token. Returns claims with 'username' key."""
     try:
         request = get_http_request()
         auth_header = request.headers.get("authorization", "") or request.headers.get("Authorization", "")
@@ -81,18 +49,12 @@ def _require_officer_auth() -> dict:
     return verify_officer_token(token, MCP_URL)
 
 
-# ===========================================================================
-# TOOL 1: get_dashboard
-# ===========================================================================
-
 @mcp.tool()
 def get_dashboard() -> dict:
     """
     Get the current pension queue dashboard statistics.
 
-    Returns total applications by status, how many pending cases are overdue
-    (waiting longer than the 15-day statutory SLA), and a breakdown by block.
-    Use this to understand the current workload.
+    Returns total applications by status, overdue count, and breakdown by block.
     """
     try:
         _require_officer_auth()
@@ -143,10 +105,6 @@ def get_dashboard() -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 2: list_applications
-# ===========================================================================
-
 @mcp.tool()
 def list_applications(
     status: str = "PENDING",
@@ -161,8 +119,6 @@ def list_applications(
                 DEEMED_APPROVED, or WITHDRAWN
         block: Optional block name to filter (e.g. "Sonari")
         page: Page number (starts at 1)
-
-    Returns a list with key details. Use get_application for full details of one application.
     """
     try:
         _require_officer_auth()
@@ -232,19 +188,13 @@ def list_applications(
     }
 
 
-# ===========================================================================
-# TOOL 3: get_application
-# ===========================================================================
-
 @mcp.tool()
 def get_application(application_id: int) -> dict:
     """
     Get full details of a specific application, including the complete audit trail.
 
     Args:
-        application_id: The numeric ID from list_applications (the 'id' field)
-
-    Returns all applicant fields plus every action recorded in the audit trail.
+        application_id: The numeric ID from list_applications
     """
     try:
         _require_officer_auth()
@@ -313,20 +263,14 @@ def get_application(application_id: int) -> dict:
     }
 
 
-# ===========================================================================
-# TOOL 4: approve_application
-# ===========================================================================
-
 @mcp.tool()
 def approve_application(application_id: int, note: str = "") -> dict:
     """
     Approve a PENDING pension application.
 
-    Records the officer's decision with timestamp. Only PENDING applications can be approved.
-
     Args:
         application_id: The numeric ID from list_applications
-        note: Optional reason or note (e.g. "Documents verified, applicant is eligible")
+        note: Optional reason or note
     """
     try:
         claims = _require_officer_auth()
@@ -346,7 +290,6 @@ def approve_application(application_id: int, note: str = "") -> dict:
         row = cur.fetchone()
         if row:
             app_no = row[0]
-            # RULE 5: Audit with MCP officer actor
             portal.write_audit(
                 cur, application_id, "APPROVED", f"mcp:officer:{username}",
                 note or "Approved via officer AI assistant"
@@ -376,21 +319,14 @@ def approve_application(application_id: int, note: str = "") -> dict:
         return {"success": False, "application_no": None, "message": "Database error. Please try again."}
 
 
-# ===========================================================================
-# TOOL 5: reject_application
-# ===========================================================================
-
 @mcp.tool()
 def reject_application(application_id: int, reason: str) -> dict:
     """
-    Reject a PENDING pension application.
-
-    A clear reason is REQUIRED — the citizen has a right to know why they were rejected.
-    Only PENDING applications can be rejected.
+    Reject a PENDING pension application. Reason is required.
 
     Args:
         application_id: The numeric ID from list_applications
-        reason: The reason for rejection (required, e.g. "Applicant is below 60 years of age")
+        reason: The reason for rejection
     """
     try:
         claims = _require_officer_auth()
@@ -419,7 +355,6 @@ def reject_application(application_id: int, reason: str) -> dict:
         row = cur.fetchone()
         if row:
             app_no = row[0]
-            # RULE 5: Audit with reason
             portal.write_audit(cur, application_id, "REJECTED", f"mcp:officer:{username}", reason)
             conn.commit()
             cur.close()
@@ -441,16 +376,10 @@ def reject_application(application_id: int, reason: str) -> dict:
         return {"success": False, "application_no": None, "message": "Database error. Please try again."}
 
 
-# ===========================================================================
-# TOOL 6: search_applications
-# ===========================================================================
-
 @mcp.tool()
 def search_applications(mobile: str = "", application_no: str = "") -> dict:
     """
     Search for applications by mobile number or application number.
-
-    At least one of mobile or application_no must be provided.
 
     Args:
         mobile: 10-digit mobile number to search
