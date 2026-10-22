@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:15
+    restart: unless-stopped
     environment:
       POSTGRES_DB: sewasetu
       POSTGRES_USER: sewasetu
@@ -12,6 +13,7 @@ services:
 
   app:
     build: ./app
+    restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
@@ -29,6 +31,7 @@ services:
 
   scheduler:
     build: ./app
+    restart: unless-stopped
     # Run the deemed-approval job once at startup (so a freshly restored
     # database is brought up to date), then hand over to cron for the nightly run.
     command: ["sh", "-c", "until python /app/scripts/deemed_approval.py; do sleep 5; done; exec cron -f"]
@@ -39,6 +42,7 @@ services:
 
   smsgw:
     build: ./smsgw
+    restart: unless-stopped
     # internal only — reached by the app over the docker network and exposed to
     # users via the app at /__gateway/ (so no second host port is needed)
     expose:
