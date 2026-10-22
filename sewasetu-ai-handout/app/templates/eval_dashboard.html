@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sewa Setu — Eval Dashboard</title>
+  <meta name="description"
+        content="AI Agent Evaluation Dashboard for Sewa Setu Old Age Pension Portal.
+                 Shows citizen personas, conversation logs, database checks, and pass rates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d2e;
+      --surface2: #242840;
+      --border:   #2e3250;
+      --accent:   #6366f1;
+      --accent2:  #8b5cf6;
+      --green:    #22c55e;
+      --red:      #ef4444;
+      --yellow:   #f59e0b;
+      --text:     #e2e8f0;
+      --muted:    #94a3b8;
+      --radius:   12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1a1d2e 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 0;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    .pass-badge {
+      text-align: right;
+    }
+    .pass-rate-big {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .pass-rate-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+    /* ── Summary strip ── */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+    }
+    .stat-card .val {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .stat-card .lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.25rem;
+    }
+    .val.green { color: var(--green); }
+    .val.red   { color: var(--red); }
+    .val.accent { color: var(--accent); }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Persona Card ── */
+    .persona-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .persona-card:hover { border-color: var(--accent); }
+    .persona-card.pass  { border-left: 4px solid var(--green); }
+    .persona-card.fail  { border-left: 4px solid var(--red); }
+    .persona-card.skip  { border-left: 4px solid var(--yellow); }
+
+    .persona-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .persona-header:hover { background: var(--surface2); }
+
+    .persona-meta h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .persona-meta .tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 500;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag.scenario { color: var(--accent); border-color: var(--accent); }
+
+    .status-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-pill.pass { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid var(--green); }
+    .status-pill.fail { background: rgba(239,68,68,0.15); color: var(--red);   border: 1px solid var(--red); }
+    .status-pill.skip { background: rgba(245,158,11,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+
+    /* ── Persona Detail (collapsible) ── */
+    .persona-detail {
+      display: none;
+      padding: 0 1.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .persona-detail.open { display: block; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 680px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    .detail-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .detail-box h4 {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+    .detail-box pre {
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .detail-box .kv { margin-bottom: 0.4rem; }
+    .detail-box .kv .k { color: var(--muted); font-size: 0.8rem; }
+    .detail-box .kv .v { color: var(--text);  font-size: 0.85rem; font-weight: 500; }
+
+    .check-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+    }
+    .check-line .icon { font-size: 0.9rem; flex-shrink: 0; }
+    .check-line.ok .icon::before  { content: '✅'; }
+    .check-line.bad .icon::before { content: '❌'; }
+
+    /* ── Conversation log ── */
+    .conv-log {
+      max-height: 300px;
+      overflow-y: auto;
+      background: #0a0c14;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+    .conv-msg { margin-bottom: 0.75rem; }
+    .conv-msg .role {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+    }
+    .conv-msg.user .role  { color: #60a5fa; }
+    .conv-msg.tool .role  { color: #34d399; }
+    .conv-msg.model .role { color: #c084fc; }
+    .conv-msg .body { color: #cbd5e1; margin-top: 0.15rem; }
+
+    /* ── Changes section ── */
+    .changes-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .change-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .change-item:last-child { border-bottom: none; }
+    .change-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .change-text { font-size: 0.88rem; }
+    .change-text strong { color: var(--accent); }
+
+    /* ── No results placeholder ── */
+    .placeholder {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+    .placeholder .big { font-size: 3rem; margin-bottom: 1rem; }
+    .placeholder h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
+    .placeholder p  { font-size: 0.9rem; line-height: 1.7; }
+    .placeholder code {
+      background: var(--surface2);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>🤖 Sewa Setu — Eval Dashboard</h1>
+      <p class="subtitle">
+        AI Agent Evaluation Results &nbsp;|&nbsp; Old Age Pension Portal, Purvanchal
+        {% if data.run_at %}
+          &nbsp;|&nbsp; Last run: {{ data.run_at[:19].replace('T',' ') }}
+        {% endif %}
+      </p>
+    </div>
+    {% if data.results %}
+    <div class="pass-badge">
+      <div class="pass-rate-big">{{ data.pass_count }}/{{ data.total_count }}</div>
+      <div class="pass-rate-label">Scenarios Passed</div>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<div class="container">
+
+  {% if not data or not data.results %}
+  <!-- ── No results yet ── -->
+  <div class="placeholder">
+    <div class="big">📋</div>
+    <h2>No eval results yet</h2>
+    <p>
+      Run the eval script to populate this dashboard:<br>
+      <code>python evals/run_evals.py</code><br><br>
+      Results will appear here after the script completes.
+    </p>
+  </div>
+
+  {% else %}
+
+  <!-- ── Summary strip ── -->
+  <div class="summary-strip">
+    <div class="stat-card">
+      <div class="val green">{{ data.pass_count }}</div>
+      <div class="lbl">Passed</div>
+    </div>
+    <div class="stat-card">
+      <div class="val red">{{ data.total_count - data.pass_count }}</div>
+      <div class="lbl">Failed</div>
+    </div>
+    <div class="stat-card">
+      <div class="val accent">{{ data.total_count }}</div>
+      <div class="lbl">Total Scenarios</div>
+    </div>
+    <div class="stat-card">
+      <div class="val {% if (data.pass_count / data.total_count) >= 0.8 %}green{% elif (data.pass_count / data.total_count) >= 0.5 %}yellow{% else %}red{% endif %}">
+        {{ "%.0f"|format((data.pass_count / data.total_count) * 100) }}%
+      </div>
+      <div class="lbl">Pass Rate</div>
+    </div>
+  </div>
+
+  <!-- ── Personas ── -->
+  <div class="section-title">Citizen &amp; Officer Scenarios</div>
+
+  {% for r in data.results %}
+  {% set card_class = 'pass' if r.passed else 'fail' %}
+  <div class="persona-card {{ card_class }}" id="persona-{{ r.persona_id }}">
+
+    <div class="persona-header" onclick="toggle('detail-{{ r.persona_id }}')">
+      <div class="persona-meta">
+        <h3>{{ r.persona_id }}. {{ r.name }}</h3>
+        <div class="tags">
+          {% if r.age %}<span class="tag">{{ r.age }} yrs</span>{% endif %}
+          {% if r.village %}<span class="tag">{{ r.village }}</span>{% endif %}
+          {% if r.block %}<span class="tag">{{ r.block }}</span>{% endif %}
+          <span class="tag scenario">{{ r.scenario }}</span>
+        </div>
+      </div>
+      <span class="status-pill {{ 'pass' if r.passed else 'fail' }}">
+        {{ '✓ PASS' if r.passed else '✗ FAIL' }}
+      </span>
+    </div>
+
+    <div class="persona-detail" id="detail-{{ r.persona_id }}">
+      <div class="detail-grid">
+
+        <!-- Persona Info -->
+        <div class="detail-box">
+          <h4>Persona Details</h4>
+          {% if r.persona_details %}
+            {% for k, v in r.persona_details.items() %}
+            <div class="kv">
+              <span class="k">{{ k.replace('_', ' ').title() }}: </span>
+              <span class="v">{{ v }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);font-size:0.85rem">No details recorded.</p>
+          {% endif %}
+        </div>
+
+        <!-- DB Check -->
+        <div class="detail-box">
+          <h4>Database Verification</h4>
+          {% if r.db_check_query %}
+          <pre style="color:var(--muted);font-size:0.72rem;margin-bottom:0.75rem">{{ r.db_check_query }}</pre>
+          {% endif %}
+          {% if r.checks %}
+            {% for check in r.checks %}
+            <div class="check-line {{ 'ok' if check.passed else 'bad' }}">
+              <span class="icon"></span>
+              <span>{{ check.label }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="check-line {{ 'ok' if r.passed else 'bad' }}">
+              <span class="icon"></span>
+              <span>{{ r.notes or ('All checks passed' if r.passed else 'Checks failed') }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Conversation Log -->
+        {% if r.conversation_log %}
+        <div class="detail-box" style="grid-column: 1/-1">
+          <h4>Conversation Log ({{ r.conversation_log|length }} turns)</h4>
+          <div class="conv-log">
+            {% for msg in r.conversation_log %}
+            <div class="conv-msg {{ msg.role | lower }}">
+              <div class="role">{{ msg.role }}</div>
+              <div class="body">{{ msg.content | truncate(300) }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Error / Notes -->
+        {% if r.notes %}
+        <div class="detail-box" style="grid-column: 1/-1">
+          <h4>Notes / Errors</h4>
+          <pre>{{ r.notes }}</pre>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+
+  <!-- ── Changes because of evals ── -->
+  {% if data.changes_from_evals %}
+  <div style="margin-top: 2.5rem">
+    <div class="section-title">What We Changed Because of Evals</div>
+    <div class="changes-list">
+      {% for change in data.changes_from_evals %}
+      <div class="change-item">
+        <span class="change-icon">🔧</span>
+        <div class="change-text">{{ change | safe }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+
+<footer>
+  Sewa Setu — AI Agent Evaluation Dashboard &nbsp;|&nbsp;
+  Department of Social Welfare, Government of Purvanchal &nbsp;|&nbsp;
+  <a href="/admin" style="color:var(--accent);text-decoration:none">Admin Portal</a> &nbsp;|&nbsp;
+  <a href="/" style="color:var(--accent);text-decoration:none">Back to Portal</a>
+</footer>
+
+<script>
+  function toggle(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('open');
+  }
+  // Auto-expand failed scenarios
+  document.querySelectorAll('.persona-card.fail').forEach(card => {
+    const detailId = 'detail-' + card.id.replace('persona-','');
+    const detail = document.getElementById(detailId);
+    if (detail) detail.classList.add('open');
+  });
+</script>
+
+</body>
+</html>
