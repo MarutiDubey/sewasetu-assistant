@@ -3,15 +3,20 @@
 <div class="steps"><b>Step 3 of 6:</b> Address Details</div>
 <h2>Address Details</h2>
 <form method="post">
-  <label>Village / Town</label>
-  <input type="text" name="village" value="{{ data.get('village','') }}">
-  <label>Block</label>
-  <select name="block">
-    <option value="">--Select--</option>
+  <label>Village / Town *</label>
+  <input type="text" name="village" required placeholder="Enter village or town name" value="{{ data.get('village','') }}">
+  
+  <label>Block *</label>
+  <select name="block" required>
+    <option value="">--Select Block--</option>
     {% for b in blocks %}
     <option {% if data.get('block')==b %}selected{% endif %}>{{ b }}</option>
     {% endfor %}
   </select>
-  <p><button class="btn" type="submit">Save &amp; Continue</button></p>
+  
+  <div style="display:flex;gap:12px;margin-top:16px;">
+    <a href="{{ url_for('form_step', step=1) }}" class="btn" style="background:#555;text-decoration:none;display:inline-block;padding:8px 16px;color:#fff;border-radius:4px;">&lsaquo; Back</a>
+    <button class="btn" type="submit">Save &amp; Continue &rsaquo;</button>
+  </div>
 </form>
 {% endblock %}

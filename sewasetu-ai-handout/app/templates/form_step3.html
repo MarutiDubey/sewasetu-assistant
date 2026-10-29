@@ -3,12 +3,17 @@
 <div class="steps"><b>Step 4 of 6:</b> Bank Details</div>
 <h2>Bank Details for Pension Disbursement</h2>
 <form method="post">
-  <label>Bank Account Number</label>
-  <input type="text" name="bank_account" value="{{ data.get('bank_account','') }}">
-  <label>IFSC Code</label>
-  <input type="text" name="ifsc" value="{{ data.get('ifsc','') }}">
-  <p class="note">Pension will be credited by DBT to this account. Ensure the account
-  is in the name of the applicant.</p>
-  <p><button class="btn" type="submit">Save &amp; Continue</button></p>
+  <label>Bank Account Number *</label>
+  <input type="text" name="bank_account" required placeholder="e.g. 123456789012" maxlength="18" value="{{ data.get('bank_account','') }}">
+  
+  <label>IFSC Code *</label>
+  <input type="text" name="ifsc" required placeholder="e.g. SBIN0003077" maxlength="11" style="text-transform:uppercase" value="{{ data.get('ifsc','') }}">
+  
+  <p class="note">Pension of &#8377;250/month will be credited by Direct Benefit Transfer (DBT) to this account. Ensure the bank account is active and in the name of the applicant.</p>
+  
+  <div style="display:flex;gap:12px;margin-top:16px;">
+    <a href="{{ url_for('form_step', step=2) }}" class="btn" style="background:#555;text-decoration:none;display:inline-block;padding:8px 16px;color:#fff;border-radius:4px;">&lsaquo; Back</a>
+    <button class="btn" type="submit">Save &amp; Continue &rsaquo;</button>
+  </div>
 </form>
 {% endblock %}

@@ -372,10 +372,54 @@ def form_step(step):
     if step not in (1, 2, 3):
         abort(404)
     if request.method == "POST":
-        data = session.get("form_data", {})
+        data = dict(session.get("form_data", {}))
         for k, v in request.form.items():
-            data[k] = v
+            data[k] = v.strip() if isinstance(v, str) else v
+
+        if step == 1:
+            name = (data.get("applicant_name") or "").strip()
+            dob_str = (data.get("dob") or "").strip()
+            if not name:
+                flash("Full name of applicant is required.")
+                return render_template("form_step1.html", data=data, blocks=BLOCKS)
+            dob = parse_dob(dob_str)
+            if not dob:
+                flash("Date of birth must be in DD/MM/YYYY format.")
+                return render_template("form_step1.html", data=data, blocks=BLOCKS)
+            if age_on(dob, now_ist().date()) < MIN_AGE:
+                flash("Applicant must be %d years of age or older to qualify for pension." % MIN_AGE)
+                return render_template("form_step1.html", data=data, blocks=BLOCKS)
+
+        elif step == 2:
+            village = (data.get("village") or "").strip()
+            block = (data.get("block") or "").strip()
+            if not village:
+                flash("Village / Town name is required.")
+                return render_template("form_step2.html", data=data, blocks=BLOCKS)
+            if not block or block not in BLOCKS:
+                flash("Please select a valid Block from the list.")
+                return render_template("form_step2.html", data=data, blocks=BLOCKS)
+
+        elif step == 3:
+            acct = re.sub(r"[\s-]", "", data.get("bank_account") or "")
+            ifsc = re.sub(r"[\s-]", "", data.get("ifsc") or "").upper()
+            data["bank_account"] = acct
+            data["ifsc"] = ifsc
+            if not acct:
+                flash("Bank Account Number is required.")
+                return render_template("form_step3.html", data=data, blocks=BLOCKS)
+            if not re.fullmatch(r"\d{9,18}", acct):
+                flash("Bank Account Number must be between 9 and 18 digits.")
+                return render_template("form_step3.html", data=data, blocks=BLOCKS)
+            if not ifsc:
+                flash("Bank IFSC Code is required.")
+                return render_template("form_step3.html", data=data, blocks=BLOCKS)
+            if not re.fullmatch(r"[A-Z]{4}0[A-Z0-9]{6}", ifsc):
+                flash("Invalid IFSC Code format. Must be 11 characters, e.g. SBIN0003077 or CNRB0004417.")
+                return render_template("form_step3.html", data=data, blocks=BLOCKS)
+
         session["form_data"] = data
+        session.modified = True
         if step < 3:
             return redirect(url_for("form_step", step=step + 1))
         return redirect(url_for("upload"))
