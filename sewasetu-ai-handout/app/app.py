@@ -899,6 +899,12 @@ def eval_dashboard():
     return render_template("eval_dashboard.html", data=data)
 
 
+@app.route("/ping", methods=["GET", "HEAD"])
+@app.route("/healthz", methods=["GET", "HEAD"])
+def ping():
+    return Response("OK", mimetype="text/plain", status=200)
+
+
 @app.route("/favicon.ico")
 def favicon():
     fav_path = os.path.join(BASE_DIR, "static", "favicon.svg")

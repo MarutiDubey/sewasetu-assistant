@@ -25,6 +25,7 @@ from starlette.applications import Starlette
 from starlette.middleware.wsgi import WSGIMiddleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.routing import Route, Mount
+from starlette.responses import PlainTextResponse
 
 from mcp_citizen.server import mcp as citizen_mcp
 from mcp_officer.server import mcp as officer_mcp
@@ -36,6 +37,9 @@ officer_asgi_app = officer_mcp.http_app(path="/mcp/officer")
 citizen_handler = citizen_asgi_app.routes[0].endpoint
 officer_handler = officer_asgi_app.routes[0].endpoint
 
+async def ping(request):
+    return PlainTextResponse("OK", status_code=200)
+
 @asynccontextmanager
 async def lifespan(app):
     async with citizen_asgi_app.lifespan(citizen_asgi_app):
@@ -43,6 +47,8 @@ async def lifespan(app):
             yield
 
 routes = [
+    Route("/ping", endpoint=ping, methods=["GET", "HEAD"]),
+    Route("/healthz", endpoint=ping, methods=["GET", "HEAD"]),
     Route("/mcp/citizen", endpoint=citizen_handler, methods=["GET", "POST", "DELETE", "OPTIONS"]),
     Route("/mcp/citizen/", endpoint=citizen_handler, methods=["GET", "POST", "DELETE", "OPTIONS"]),
     Route("/mcp/officer", endpoint=officer_handler, methods=["GET", "POST", "DELETE", "OPTIONS"]),
