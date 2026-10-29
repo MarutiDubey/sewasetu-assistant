@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="100%" height="auto">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070f1e"/>
+      <stop offset="100%" stop-color="#0b172a"/>
+    </linearGradient>
+    <linearGradient id="boxBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10213b"/>
+      <stop offset="100%" stop-color="#0d1b30"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1000" height="520" rx="12" fill="url(#archBg)" stroke="#1a3258" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="40" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="18" fill="#f8fafc">SYSTEM ARCHITECTURE &amp; DATA FLOW</text>
+  <text x="40" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="400" font-size="12" fill="#94a3b8">Decoupled Dual-Actor FastMCP Protocol with OAuth 2.0 PKCE &amp; Statutory System of Record</text>
+
+  <!-- Actor Tier (Left) -->
+  <g transform="translate(40, 95)">
+    <!-- Citizen Actor -->
+    <rect width="210" height="150" rx="8" fill="url(#boxBg)" stroke="#1e3a66" stroke-width="1.2"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#38bdf8"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="13" fill="#f8fafc">CITIZEN AGENT CLIENT</text>
+    <text x="16" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Elderly Citizen AI Assistant</text>
+    <rect x="16" y="58" width="178" height="26" rx="4" fill="#091424" stroke="#1c365c"/>
+    <text x="24" y="75" font-family="'Courier New', monospace" font-size="11" fill="#38bdf8">scope: citizen</text>
+    <text x="16" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; check_eligibility()</text>
+    <text x="16" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; submit_application()</text>
+    <text x="16" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; get_application_status()</text>
+
+    <!-- Officer Actor -->
+    <g transform="translate(0, 185)">
+      <rect width="210" height="150" rx="8" fill="url(#boxBg)" stroke="#1e3a66" stroke-width="1.2"/>
+      <rect x="0" y="0" width="210" height="4" rx="2" fill="#f59e0b"/>
+      <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="13" fill="#f8fafc">OFFICER AGENT CLIENT</text>
+      <text x="16" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Block Welfare Officer Tool</text>
+      <rect x="16" y="58" width="178" height="26" rx="4" fill="#091424" stroke="#1c365c"/>
+      <text x="24" y="75" font-family="'Courier New', monospace" font-size="11" fill="#f59e0b">scope: officer</text>
+      <text x="16" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; search_pending_apps()</text>
+      <text x="16" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; update_application_status()</text>
+      <text x="16" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; Statutory note recording</text>
+    </g>
+  </g>
+
+  <!-- Connectors from Actors to Protocol Gateway -->
+  <line x1="250" y1="170" x2="335" y2="170" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="260" y="162" font-family="'Courier New', monospace" font-size="9" fill="#38bdf8">Bearer JWT</text>
+
+  <line x1="250" y1="355" x2="335" y2="355" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="260" y="347" font-family="'Courier New', monospace" font-size="9" fill="#f59e0b">Program JWT</text>
+
+  <!-- Middle Gateway Tier: Unified Starlette ASGI Runtime -->
+  <g transform="translate(345, 95)">
+    <rect width="320" height="335" rx="8" fill="#091526" stroke="#254a7f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="320" height="4" rx="2" fill="#10b981"/>
+    <text x="20" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="14" fill="#f8fafc">UNIFIED ASGI APPLICATION LAYER</text>
+    <text x="20" y="48" font-family="'Courier New', monospace" font-size="10.5" fill="#10b981">main_asgi.py &middot; Starlette + FastMCP</text>
+
+    <!-- FastMCP Citizen Router -->
+    <g transform="translate(18, 65)">
+      <rect width="284" height="65" rx="6" fill="#0e2038" stroke="#1d3d6b"/>
+      <text x="14" y="24" font-family="'Courier New', monospace" font-weight="700" font-size="12" fill="#38bdf8">/mcp/citizen</text>
+      <text x="14" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">FastMCP StreamableHTTPSessionManager</text>
+      <text x="14" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#94a3b8">Lifespan context active &middot; Citizen tools only</text>
+    </g>
+
+    <!-- FastMCP Officer Router -->
+    <g transform="translate(18, 140)">
+      <rect width="284" height="65" rx="6" fill="#0e2038" stroke="#1d3d6b"/>
+      <text x="14" y="24" font-family="'Courier New', monospace" font-weight="700" font-size="12" fill="#f59e0b">/mcp/officer</text>
+      <text x="14" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">FastMCP StreamableHTTPSessionManager</text>
+      <text x="14" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#94a3b8">Role isolation verified &middot; Officer tools only</text>
+    </g>
+
+    <!-- OAuth 2.0 & Flask Core WSGI Middleware -->
+    <g transform="translate(18, 215)">
+      <rect width="284" height="100" rx="6" fill="#0e2038" stroke="#1d3d6b"/>
+      <text x="14" y="22" font-family="'Courier New', monospace" font-weight="700" font-size="11.5" fill="#10b981">WSGIMiddleware(portal.app)</text>
+      <text x="14" y="39" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; OAuth 2.0 PKCE (RFC 8414, 7636, 8707)</text>
+      <text x="14" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; RS256 Key Pair Management (JWKS URI)</text>
+      <text x="14" y="71" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; Portal Web Routes (/apply, /status, /admin)</text>
+      <text x="14" y="87" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">&bull; Evaluation Dashboard (/eval-dashboard)</text>
+    </g>
+  </g>
+
+  <!-- Connectors from App to Persistence -->
+  <line x1="665" y1="262" x2="745" y2="262" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="675" y="252" font-family="'Courier New', monospace" font-size="9" fill="#10b981">psycopg2</text>
+
+  <!-- Backend & Storage Tier (Right) -->
+  <g transform="translate(755, 95)">
+    <!-- PostgreSQL System of Record -->
+    <rect width="205" height="180" rx="8" fill="url(#boxBg)" stroke="#1e3a66" stroke-width="1.2"/>
+    <rect x="0" y="0" width="205" height="4" rx="2" fill="#38bdf8"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="13" fill="#f8fafc">POSTGRESQL 15</text>
+    <text x="16" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">Authoritative System of Record</text>
+    <g transform="translate(16, 56)">
+      <text x="0" y="16" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; applications (~100k)</text>
+      <text x="0" y="32" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; audit_log (immutable)</text>
+      <text x="0" y="48" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; portal_users &amp; otps</text>
+      <text x="0" y="64" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; oauth_clients</text>
+      <text x="0" y="80" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; oauth_tokens</text>
+      <text x="0" y="96" font-family="'Courier New', monospace" font-size="10" fill="#94a3b8">&bull; oauth_keys (RS256)</text>
+    </g>
+
+    <!-- Nightly Scheduler / Cron -->
+    <g transform="translate(0, 195)">
+      <rect width="205" height="140" rx="8" fill="url(#boxBg)" stroke="#1e3a66" stroke-width="1.2"/>
+      <rect x="0" y="0" width="205" height="4" rx="2" fill="#a855f7"/>
+      <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="13" fill="#f8fafc">NIGHTLY CRON ENGINE</text>
+      <text x="16" y="46" font-family="'Courier New', monospace" font-size="10.5" fill="#a855f7">deemed_approval.py</text>
+      <text x="16" y="70" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">15-day statutory SLA sweep.</text>
+      <text x="16" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#cbd5e1">PENDING &rarr; DEEMED_APPROVED</text>
+      <text x="16" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#94a3b8">actor: 'RTPS-AUTO'</text>
+    </g>
+  </g>
+
+  <!-- Bottom Legend / Footnote -->
+  <text x="40" y="485" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#64748b">
+    Core Directive: "The portal remains the system of record. The assistant must never get anyone up in a counter or paper form would not."
+  </text>
+  <text x="750" y="485" font-family="'Courier New', monospace" font-size="11" fill="#f59e0b">
+    Status: 100% Production Ready
+  </text>
+</svg>
