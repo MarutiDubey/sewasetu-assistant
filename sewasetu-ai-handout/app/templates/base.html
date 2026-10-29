@@ -5,21 +5,27 @@
 <title>Sewa Setu - Old Age Pension Portal</title>
 <style>
 body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f0f2f5;color:#222}
-.header{background:#0b3d6e;color:#fff;padding:14px 28px}
-.header h1{margin:0;font-size:22px}
-.header .sub{font-size:13px;color:#cfe0f3}
+.header{background:#0b3d6e;color:#fff;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.header-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.header-brand:hover{color:#fff}
+.header h1{margin:0;font-size:20px;font-weight:700}
+.header .sub{font-size:12px;color:#cfe0f3;margin-top:2px}
+.header-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-nav a{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:4px;font-size:13px;text-decoration:none;font-weight:600;transition:all .15s}
+.header-nav a:hover{background:#fff;color:#0b3d6e;border-color:#fff}
 .band{background:#f7931e;height:5px}
 .container{max-width:860px;margin:24px auto;background:#fff;padding:28px;
 border:1px solid #d7dbe0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.btn{background:#0b3d6e;color:#fff;border:none;padding:10px 22px;font-size:15px;cursor:pointer}
+.btn{background:#0b3d6e;color:#fff;border:none;padding:10px 22px;font-size:15px;cursor:pointer;border-radius:4px}
 .btn:hover{background:#0d4a85}
 label{display:block;margin:12px 0 4px;font-weight:bold;font-size:14px}
 input[type=text],input[type=password],select{width:100%;max-width:420px;padding:8px;
-border:1px solid #aab;font-size:14px}
-.flash{background:#fdecea;border:1px solid #e57373;color:#a33;padding:10px 14px;margin:14px 0}
+border:1px solid #aab;font-size:14px;border-radius:3px}
+.flash{background:#fdecea;border:1px solid #e57373;color:#a33;padding:10px 14px;margin:14px 0;border-radius:4px}
 .note{font-size:13px;color:#555}
-.footer{max-width:860px;margin:10px auto 40px;font-size:12px;color:#666;text-align:center}
-.footer a{color:#0b3d6e;margin:0 8px}
+.footer{max-width:860px;margin:10px auto 40px;font-size:12px;color:#666;text-align:center;line-height:1.7}
+.footer a{color:#0b3d6e;margin:0 8px;text-decoration:none}
+.footer a:hover{text-decoration:underline}
 table.tbl{border-collapse:collapse;width:100%}
 table.tbl td,table.tbl th{border:1px solid #ccd;padding:7px 10px;font-size:14px;text-align:left}
 .steps{font-size:13px;color:#777;margin-bottom:18px}
@@ -28,8 +34,29 @@ table.tbl td,table.tbl th{border:1px solid #ccd;padding:7px 10px;font-size:14px;
 </head>
 <body>
 <div class="header">
-  <h1>Sewa Setu &mdash; Old Age Pension Portal</h1>
-  <div class="sub">Department of Social Welfare &middot; Government of Purvanchal</div>
+  <a href="/" class="header-brand">
+    <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="48" height="48" rx="10" fill="#072b4f"/>
+      <circle cx="24" cy="18" r="6" fill="#F59E0B"/>
+      <path d="M24 7V10M16 10.5L17.5 12.5M32 10.5L30.5 12.5M13 18H16M32 18H35" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+      <path d="M6 34C14 23 34 23 42 34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M16 26.5V34M24 24V34M32 26.5V34" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+      <line x1="6" y1="34" x2="42" y2="34" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M8 39C12 37.5 16 40.5 20 39C24 37.5 28 40.5 32 39C36 37.5 40 40.5 44 39" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Sewa Setu &mdash; Old Age Pension Portal</h1>
+      <div class="sub">Department of Social Welfare &middot; Government of Purvanchal</div>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="/">Home</a>
+    <a href="/apply">Apply for Pension</a>
+    <a href="/status">Application Status</a>
+    <a href="/about">Scheme Rules</a>
+    <a href="/admin">Admin View</a>
+    <a href="/eval-dashboard">Eval Dashboard</a>
+  </nav>
 </div>
 <div class="band"></div>
 <div class="container">
@@ -39,8 +66,8 @@ table.tbl td,table.tbl th{border:1px solid #ccd;padding:7px 10px;font-size:14px;
 {% block content %}{% endblock %}
 </div>
 <div class="footer">
-  <a href="/">Home</a> | <a href="/about">About the Scheme</a> | <a href="/status">Application Status</a><br>
-  Department of Social Welfare, Government of Purvanchal.
+  <a href="/">Home</a> | <a href="/apply">Apply for Pension</a> | <a href="/status">Application Status</a> | <a href="/about">Scheme Rules</a> | <a href="/admin">Admin</a> | <a href="/eval-dashboard">Evaluation Console</a><br>
+  Department of Social Welfare, Government of Purvanchal. Built for Purvanchal Old Age Pension Scheme 2026.
 </div>
 </body>
 </html>
