@@ -2,12 +2,41 @@
 {% block content %}
 <div class="steps"><b>Step 1 of 6:</b> Mobile Verification &rsaquo; Personal Details &rsaquo; Address &rsaquo; Bank Details &rsaquo; Document Upload &rsaquo; Declaration</div>
 <h2>Mobile Verification</h2>
-<form method="post">
-  <label>Mobile Number</label>
-  <input type="text" name="mobile" maxlength="10" placeholder="10 digit mobile number">
-  <label>Security Check: What is {{ captcha_q }}?</label>
-  <input type="text" name="captcha" style="max-width:120px">
-  <p><button class="btn" type="submit">Send OTP</button></p>
+<form method="post" id="applyForm">
+  <label>Mobile Number *</label>
+  <input type="text" id="mobile_input" name="mobile" maxlength="10" inputmode="numeric" required placeholder="10 digit mobile number (e.g. 9876543210)">
+  <div id="mobile_feedback" style="font-size:13px;margin-top:4px;font-weight:bold;"></div>
+
+  <label>Security Check: What is {{ captcha_q }}? *</label>
+  <input type="text" name="captcha" required style="max-width:140px" placeholder="Enter answer">
+  <p><button class="btn" type="submit" id="sendOtpBtn">Send OTP &rsaquo;</button></p>
 </form>
-<p class="note">An OTP will be sent to your mobile number by SMS. OTP is valid for 5 minutes.</p>
+<p class="note">An OTP will be sent to your mobile number by SMS. OTP is valid for 5 minutes.<br>
+(For testing/demo, view generated OTP on the <a href="/__gateway/" target="_blank">SMS Gateway Console</a>).</p>
+
+<script>
+const mobileInput = document.getElementById('mobile_input');
+const mobileFeedback = document.getElementById('mobile_feedback');
+
+mobileInput.addEventListener('input', function() {
+  let val = this.value.replace(/\D/g, '');
+  this.value = val;
+  if (!val) {
+    mobileFeedback.innerHTML = '';
+    return;
+  }
+  if (val.length < 10) {
+    mobileFeedback.style.color = '#b36b00';
+    mobileFeedback.innerHTML = '⏳ Length: ' + val.length + '/10 digits entered';
+  } else if (val.length === 10) {
+    if (/^[6-9]/.test(val)) {
+      mobileFeedback.style.color = '#1b7e3c';
+      mobileFeedback.innerHTML = '✔ Valid 10-digit mobile number';
+    } else {
+      mobileFeedback.style.color = '#c00';
+      mobileFeedback.innerHTML = '✖ Mobile number should start with 6, 7, 8, or 9';
+    }
+  }
+});
+</script>
 {% endblock %}

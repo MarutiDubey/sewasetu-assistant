@@ -2,18 +2,126 @@
 {% block content %}
 <div class="steps"><b>Step 4 of 6:</b> Bank Details</div>
 <h2>Bank Details for Pension Disbursement</h2>
-<form method="post">
+<form method="post" id="bankForm">
   <label>Bank Account Number *</label>
-  <input type="text" name="bank_account" required placeholder="e.g. 123456789012" maxlength="18" value="{{ data.get('bank_account','') }}">
-  
+  <input type="text" id="bank_account" name="bank_account" inputmode="numeric" required placeholder="Enter 9 to 18 digit account number" maxlength="18" value="{{ data.get('bank_account','') }}">
+  <div id="account_feedback" style="font-size:13px;margin-top:4px;font-weight:bold;"></div>
+
   <label>IFSC Code *</label>
-  <input type="text" name="ifsc" required placeholder="e.g. SBIN0003077" maxlength="11" style="text-transform:uppercase" value="{{ data.get('ifsc','') }}">
+  <input type="text" id="ifsc" name="ifsc" required placeholder="e.g. SBIN0003077" maxlength="11" style="text-transform:uppercase" value="{{ data.get('ifsc','') }}">
+  <div id="ifsc_feedback" style="font-size:13px;margin-top:4px;font-weight:bold;"></div>
   
   <p class="note">Pension of &#8377;250/month will be credited by Direct Benefit Transfer (DBT) to this account. Ensure the bank account is active and in the name of the applicant.</p>
   
-  <div style="display:flex;gap:12px;margin-top:16px;">
+  <div style="display:flex;gap:12px;margin-top:20px;">
     <a href="{{ url_for('form_step', step=2) }}" class="btn" style="background:#555;text-decoration:none;display:inline-block;padding:8px 16px;color:#fff;border-radius:4px;">&lsaquo; Back</a>
-    <button class="btn" type="submit">Save &amp; Continue &rsaquo;</button>
+    <button class="btn" type="submit" id="submitBtn">Save &amp; Continue &rsaquo;</button>
   </div>
 </form>
+
+<script>
+const bankInput = document.getElementById('bank_account');
+const accountFeedback = document.getElementById('account_feedback');
+const ifscInput = document.getElementById('ifsc');
+const ifscFeedback = document.getElementById('ifsc_feedback');
+
+const KNOWN_BANKS = {
+  'SBIN': 'State Bank of India',
+  'PUNB': 'Punjab National Bank',
+  'CNRB': 'Canara Bank',
+  'IDIB': 'Indian Bank',
+  'UCBA': 'UCO Bank',
+  'UTBI': 'Punjab National Bank (e-United)',
+  'HDFC': 'HDFC Bank',
+  'ICIC': 'ICICI Bank',
+  'BARB': 'Bank of Baroda',
+  'UBIN': 'Union Bank of India',
+  'BKID': 'Bank of India',
+  'CBIN': 'Central Bank of India',
+  'IOBA': 'Indian Overseas Bank',
+  'MAHB': 'Bank of Maharashtra',
+  'PSIB': 'Punjab & Sind Bank',
+  'KKBK': 'Kotak Mahindra Bank',
+  'AXIS': 'Axis Bank',
+  'YESB': 'Yes Bank',
+  'INDB': 'IndusInd Bank'
+};
+
+function validateAccount() {
+  let val = bankInput.value.replace(/[\s-]/g, '').replace(/\D/g, '');
+  bankInput.value = val;
+  
+  if (val.length === 0) {
+    accountFeedback.innerHTML = '';
+    return false;
+  }
+  if (val.length < 9) {
+    accountFeedback.style.color = '#c00';
+    accountFeedback.innerHTML = '✖ Length: ' + val.length + ' digits (Minimum 9 digits required)';
+    return false;
+  }
+  if (val.length > 18) {
+    accountFeedback.style.color = '#c00';
+    accountFeedback.innerHTML = '✖ Length: ' + val.length + ' digits (Maximum 18 digits allowed)';
+    return false;
+  }
+  accountFeedback.style.color = '#1b7e3c';
+  accountFeedback.innerHTML = '✔ Valid Account Number (' + val.length + ' digits)';
+  return true;
+}
+
+function validateIFSC() {
+  let val = ifscInput.value.trim().toUpperCase().replace(/[\s-]/g, '');
+  ifscInput.value = val;
+  
+  if (val.length === 0) {
+    ifscFeedback.innerHTML = '';
+    return false;
+  }
+  
+  const prefix = val.substring(0, 4);
+  const bankName = KNOWN_BANKS[prefix] || 'Commercial / Regional Bank';
+  
+  if (val.length < 11) {
+    ifscFeedback.style.color = '#b36b00';
+    let msg = '⏳ ' + val.length + '/11 characters entered';
+    if (prefix.length === 4 && KNOWN_BANKS[prefix]) {
+      msg += ' (' + KNOWN_BANKS[prefix] + ')';
+    }
+    ifscFeedback.innerHTML = msg;
+    return false;
+  }
+  
+  const regex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+  if (val.charAt(4) !== '0') {
+    ifscFeedback.style.color = '#c00';
+    ifscFeedback.innerHTML = '✖ 5th character must be zero "0" (e.g. SBIN<b>0</b>003077)';
+    return false;
+  }
+  if (!regex.test(val)) {
+    ifscFeedback.style.color = '#c00';
+    ifscFeedback.innerHTML = '✖ Invalid IFSC format. Must be 4 letters + 0 + 6 alphanumeric (e.g. SBIN0003077)';
+    return false;
+  }
+  
+  ifscFeedback.style.color = '#1b7e3c';
+  ifscFeedback.innerHTML = '✔ Valid IFSC: ' + bankName;
+  return true;
+}
+
+bankInput.addEventListener('input', validateAccount);
+ifscInput.addEventListener('input', validateIFSC);
+
+if (bankInput.value) validateAccount();
+if (ifscInput.value) validateIFSC();
+
+document.getElementById('bankForm').addEventListener('submit', function(e) {
+  const isAcctOk = validateAccount();
+  const isIfscOk = validateIFSC();
+  if (!isAcctOk || !isIfscOk) {
+    e.preventDefault();
+    alert('Please enter a valid Bank Account Number (9-18 digits) and IFSC Code (11 characters).');
+  }
+});
+</script>
 {% endblock %}

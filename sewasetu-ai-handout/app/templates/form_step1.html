@@ -2,11 +2,14 @@
 {% block content %}
 <div class="steps"><b>Step 2 of 6:</b> Personal Details</div>
 <h2>Personal Details</h2>
-<form method="post">
+<form method="post" id="personalForm">
   <label>Full Name of Applicant (as per age proof document) *</label>
   <input type="text" name="applicant_name" required placeholder="e.g. Savitri Devi" value="{{ data.get('applicant_name','') }}">
+  
   <label>Date of Birth (DD/MM/YYYY) *</label>
-  <input type="text" name="dob" required placeholder="DD/MM/YYYY (e.g. 15/03/1954)" value="{{ data.get('dob','') }}">
+  <input type="text" id="dob_input" name="dob" required placeholder="DD/MM/YYYY (e.g. 15/03/1954)" maxlength="10" value="{{ data.get('dob','') }}">
+  <div id="dob_feedback" style="font-size:13px;margin-top:4px;font-weight:bold;"></div>
+
   <label>Gender *</label>
   <select name="gender" required>
     <option value="">--Select Gender--</option>
@@ -14,6 +17,7 @@
     <option {% if data.get('gender')=='Female' %}selected{% endif %}>Female</option>
     <option {% if data.get('gender')=='Other' %}selected{% endif %}>Other</option>
   </select>
+  
   <label>Marital Status</label>
   <select name="marital_status">
     <option value="">--Select--</option>
@@ -21,9 +25,81 @@
     <option {% if data.get('marital_status')=='Unmarried' %}selected{% endif %}>Unmarried</option>
     <option {% if data.get('marital_status')=='Widowed' %}selected{% endif %}>Widowed</option>
   </select>
+  
   <label>Late Husband's Name (only if widowed; optional)</label>
   <input type="text" name="husband_name" placeholder="Leave blank if not applicable" value="{{ data.get('husband_name','') }}">
-  <p class="note">Name, date of birth (applicant must be 60+), village, block and bank account are mandatory.</p>
-  <p><button class="btn" type="submit">Save &amp; Continue &rsaquo;</button></p>
+  
+  <p class="note">Applicant must be 60 years of age or older on the date of application.</p>
+  <p><button class="btn" type="submit" id="submitBtn1">Save &amp; Continue &rsaquo;</button></p>
 </form>
+
+<script>
+const dobInput = document.getElementById('dob_input');
+const dobFeedback = document.getElementById('dob_feedback');
+
+dobInput.addEventListener('input', function(e) {
+  let val = this.value.replace(/\D/g, '');
+  if (val.length > 2 && val.length <= 4) {
+    val = val.substring(0, 2) + '/' + val.substring(2);
+  } else if (val.length > 4) {
+    val = val.substring(0, 2) + '/' + val.substring(2, 4) + '/' + val.substring(4, 8);
+  }
+  this.value = val;
+  validateDOB();
+});
+
+function validateDOB() {
+  const val = dobInput.value.trim();
+  if (!val) {
+    dobFeedback.innerHTML = '';
+    return false;
+  }
+  if (val.length < 10) {
+    dobFeedback.style.color = '#b36b00';
+    dobFeedback.innerHTML = '⏳ Length: ' + val.length + '/10 chars (format: DD/MM/YYYY)';
+    return false;
+  }
+  const parts = val.split('/');
+  if (parts.length !== 3) {
+    dobFeedback.style.color = '#c00';
+    dobFeedback.innerHTML = '✖ Format must be DD/MM/YYYY';
+    return false;
+  }
+  const day = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const year = parseInt(parts[2], 10);
+  
+  if (isNaN(day) || isNaN(month) || isNaN(year) || month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2026) {
+    dobFeedback.style.color = '#c00';
+    dobFeedback.innerHTML = '✖ Invalid calendar date';
+    return false;
+  }
+  
+  const today = new Date(2026, 9, 29);
+  let age = today.getFullYear() - year;
+  const m = today.getMonth() - (month - 1);
+  if (m < 0 || (m === 0 && today.getDate() < day)) {
+    age--;
+  }
+  
+  if (age < 60) {
+    dobFeedback.style.color = '#c00';
+    dobFeedback.innerHTML = '✖ Calculated Age: ' + age + ' years (Applicant must be 60+ for pension)';
+    return false;
+  } else {
+    dobFeedback.style.color = '#1b7e3c';
+    dobFeedback.innerHTML = '✔ Calculated Age: ' + age + ' years (Eligible for Old Age Pension)';
+    return true;
+  }
+}
+
+if (dobInput.value) validateDOB();
+
+document.getElementById('personalForm').addEventListener('submit', function(e) {
+  if (!validateDOB()) {
+    e.preventDefault();
+    alert('Please enter a valid Date of Birth (applicant must be 60 years or older).');
+  }
+});
+</script>
 {% endblock %}
