@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#0B3D6E"/>
+  <!-- Rising Sun / Crest -->
+  <circle cx="24" cy="18" r="6" fill="#F59E0B"/>
+  <path d="M24 7V10M16 10.5L17.5 12.5M32 10.5L30.5 12.5M13 18H16M32 18H35" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+  <!-- Bridge Arch (Setu) -->
+  <path d="M6 34C14 23 34 23 42 34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bridge Vertical Ties -->
+  <path d="M16 26.5V34M24 24V34M32 26.5V34" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+  <!-- Bridge Deck -->
+  <line x1="6" y1="34" x2="42" y2="34" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- River Waves -->
+  <path d="M8 39C12 37.5 16 40.5 20 39C24 37.5 28 40.5 32 39C36 37.5 40 40.5 44 39" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+</svg>

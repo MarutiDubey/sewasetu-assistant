@@ -26,7 +26,7 @@ def now_ist():
 import requests
 import psycopg2
 from flask import (Flask, request, session, redirect, url_for, render_template,
-                   flash, send_file, abort)
+                   flash, send_file, abort, Response)
 from fpdf import FPDF
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -899,5 +899,19 @@ def eval_dashboard():
     return render_template("eval_dashboard.html", data=data)
 
 
+@app.route("/favicon.ico")
+def favicon():
+    fav_path = os.path.join(BASE_DIR, "static", "favicon.svg")
+    if os.path.exists(fav_path):
+        return send_file(fav_path, mimetype="image/svg+xml")
+    svg_fallback = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+                    '<rect width="48" height="48" rx="10" fill="#0B3D6E"/>'
+                    '<circle cx="24" cy="18" r="6" fill="#F59E0B"/>'
+                    '<path d="M6 34C14 23 34 23 42 34" stroke="#FFFFFF" stroke-width="3"/>'
+                    '</svg>')
+    return Response(svg_fallback, mimetype="image/svg+xml")
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=False)
+
